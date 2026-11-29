@@ -1,0 +1,298 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up – YOR BOTANICA</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { width: 100%; min-height: 100%; background: #060d09; color: #fff; overflow-x: hidden; }
+
+    .video-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .video-container video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.55;
+    }
+
+    .video-overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at center, rgba(6, 13, 9, 0.3) 0%, rgba(6, 13, 9, 0.85) 100%);
+      z-index: 2;
+    }
+
+    .split-layout {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      min-height: 100vh;
+      backdrop-filter: blur(2px);
+    }
+
+    .brand-side {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .brand-logo-img {
+  max-width: 420px;
+  max-height: 320px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 25px rgba(74, 222, 128, 0.35));
+  margin-bottom: 15px;
+}
+
+
+    .brand-title {
+      font-size: 2.2rem;
+      letter-spacing: 2px;
+      font-weight: 800;
+      color: #6ee7b7;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .brand-tagline {
+      color: #a7f3d0;
+      font-size: 1rem;
+      max-width: 320px;
+    }
+
+    .form-side {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 30px 20px;
+    }
+
+    .signup-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(14, 28, 20, 0.82);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      border-radius: 18px;
+      padding: 30px 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .signup-card h3 {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .btn-google {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px;
+      background: #1a2e22;
+      border: 1px solid #2d4f38;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 15px;
+      margin-bottom: 15px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 14px 0;
+      color: #64748b;
+      font-size: 0.78rem;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid #243d2c;
+    }
+
+    .divider::before { margin-right: 10px; }
+    .divider::after { margin-left: 10px; }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 8px;
+      background: rgba(5, 14, 9, 0.85);
+      border: 1px solid #284431;
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-group input:focus { border-color: #4ade80; }
+
+    .otp-row { display: flex; gap: 8px; }
+
+    .btn-otp-small {
+      padding: 0 12px;
+      background: #1b3825;
+      border: 1px solid #336140;
+      color: #4ade80;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      background: #22c55e;
+      color: #031c0e;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-submit:hover { background: #4ade80; }
+
+    .auth-bottom-link {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: #94a3b8;
+    }
+
+    .auth-bottom-link a {
+      color: #4ade80;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .split-layout { flex-direction: column; }
+      .brand-side { border-right: none; border-bottom: 1px solid rgba(74, 222, 128, 0.15); padding: 30px 20px 20px; }
+      .brand-logo-img { max-width: 130px; }
+      .brand-title { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Exact Hero Section Water Wave Video -->
+  <div class="video-container">
+    <video autoplay loop muted playsinline webkit-playsinline preload="auto">
+      <source src="https://assets.codepen.io/319606/tactus-waves-hero-sm.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+  </div>
+
+  <div class="split-layout">
+    <div class="brand-side">
+      {% if site_settings and site_settings.logo %}
+        <img class="brand-logo-img" src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}">
+      {% else %}
+        <img class="brand-logo-img" src="{% static 'store/logo.png' %}" onerror="this.style.display='none'" alt="Logo">
+      {% endif %}
+      
+    </div>
+
+    <div class="form-side">
+      <div class="signup-card">
+        <h3>Create Account</h3>
+        <p style="color: #94a3b8; font-size: 0.85rem;">Register with Google, Phone OTP or Password</p>
+
+        <!-- Google Sign-Up -->
+        <a href="#" onclick="alert('Google Sign-in ready.')" class="btn-google">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+          Sign up with Google
+        </a>
+
+        <div class="divider">OR FILL DETAILS</div>
+
+        <form method="POST">
+          {% csrf_token %}
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" required placeholder="Choose a username">
+          </div>
+          <div class="form-group">
+            <label>Phone Number (for OTP)</label>
+            <div class="otp-row">
+              <input type="tel" name="phone" id="reg_phone" placeholder="10-digit number" maxlength="10">
+              <button type="button" class="btn-otp-small" onclick="sendSignupOTP()">Verify OTP</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email" required placeholder="name@example.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" required placeholder="Create password">
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password" required placeholder="Repeat password">
+          </div>
+          <button type="submit" class="btn-submit">Register Account ↗</button>
+        </form>
+
+        <div class="auth-bottom-link">
+          Already have an account? <a href="{% url 'store:login' %}">Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function sendSignupOTP() {
+      const num = document.getElementById('reg_phone').value.trim();
+      if(num.length !== 10) {
+        alert('Valid 10-digit number enter karein');
+        return;
+      }
+      alert('Verification OTP sent to +91 ' + num + ': 5678');
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      const vid = document.querySelector(".video-container video");
+      if (vid) {
+        vid.muted = true;
+        vid.play().catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>

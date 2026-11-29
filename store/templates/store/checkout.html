@@ -1,0 +1,171 @@
+{% extends 'store/base.html' %}
+{% block title %}Checkout – YOR BOTANICA{% endblock %}
+
+{% block content %}
+<section class="page-hero compact">
+  <span class="eyebrow">THE FINAL LITTLE STEP</span>
+  <h1>Make it <em>yours.</em></h1>
+  <p>Delivery details and payment, all in one place.</p>
+</section>
+
+<section class="section" style="max-width: 1050px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; align-items: start;">
+
+  <!-- Left Side: Delivery Details + Payment -->
+  <form method="post" action="{% url 'store:checkout' %}" style="display: grid; gap: 22px;">
+    {% csrf_token %}
+
+    <div style="background: #0d1d14; border: 1px solid #1f3b28; border-radius: 14px; padding: 24px;">
+      <span class="eyebrow">01 / DELIVERY DETAILS</span>
+
+      {% if has_saved_address %}
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px;">
+          <h2 style="font-size: 1.3rem;">Select Delivery Address</h2>
+          <a href="{% url 'store:profile' %}" style="color: #4ade80; font-size: 0.85rem; text-decoration: none; font-weight: 600;">+ Add / Manage Address ↗</a>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          {% if has_primary %}
+            <label style="display: flex; align-items: flex-start; gap: 12px; padding: 16px; background: #07120c; border: 1px solid #22c55e; border-radius: 10px; cursor: pointer;">
+              <input type="radio" name="selected_address" value="primary" checked style="margin-top: 4px; accent-color: #22c55e;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                  <strong style="color: #f8fafc;">{{ profile.full_name|default:request.user.username }}</strong>
+                  <span style="padding: 2px 8px; border-radius: 10px; background: #143620; color: #4ade80; font-size: 0.7rem; font-weight: 700;">PRIMARY</span>
+                </div>
+                <p style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.45; margin-bottom: 4px;">
+                  {{ profile.address }}, {{ profile.city }}{% if profile.state %}, {{ profile.state }}{% endif %} - {{ profile.pincode }}
+                </p>
+                <span style="font-size: 0.82rem; color: #94a3b8;">📱 +91 {{ profile.phone }}</span>
+              </div>
+            </label>
+          {% endif %}
+
+          {% for addr in extra_addresses %}
+            <label style="display: flex; align-items: flex-start; gap: 12px; padding: 16px; background: #07120c; border: 1px solid #23422d; border-radius: 10px; cursor: pointer;">
+              <input type="radio" name="selected_address" value="extra_{{ addr.id }}" {% if not has_primary and forloop.first %}checked{% endif %} style="margin-top: 4px; accent-color: #22c55e;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                  <strong style="color: #f8fafc;">{{ profile.full_name|default:request.user.username }}</strong>
+                  <span style="padding: 2px 8px; border-radius: 10px; background: #182e20; color: #94a3b8; font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">{{ addr.label }}</span>
+                </div>
+                <p style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.45; margin-bottom: 4px;">
+                  {{ addr.address }}, {{ addr.city }}{% if addr.state %}, {{ addr.state }}{% endif %} - {{ addr.pincode }}
+                </p>
+                <span style="font-size: 0.82rem; color: #94a3b8;">📱 +91 {{ profile.phone }}</span>
+              </div>
+            </label>
+          {% endfor %}
+        </div>
+
+      {% else %}
+        <h2 style="font-size: 1.3rem; margin: 8px 0 4px;">Enter &amp; Save Delivery Address</h2>
+        <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px;">You don't have a saved address yet. This address will be saved to your profile for future orders.</p>
+
+        <div style="display: grid; gap: 14px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+            <div>
+              <label style="display: block; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 5px;">Full name *</label>
+              <input type="text" name="name" value="{{ profile.full_name }}" required placeholder="Enter full name" style="width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #fff;">
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 5px;">Email for receipt</label>
+              <input type="email" name="email" placeholder="Optional" style="width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #fff;">
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 5px;">Phone number *</label>
+            <input type="tel" name="phone" value="{% if profile.phone != 'Not Set' %}{{ profile.phone }}{% endif %}" {% if profile.phone != 'Not Set' %}readonly{% endif %} required placeholder="10-digit mobile number" style="width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #fff;">
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 5px;">Address *</label>
+            <textarea name="address" rows="3" required placeholder="House No., Street, Landmark" style="width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #fff;"></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
+            <div>
+              <label style="display: block; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 5px;">City *</label>
+              <input type="text" name="city" required placeholder="City" style="width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #fff;">
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 5px;">State *</label>
+              <input type="text" name="state" required placeholder="State" style="width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #fff;">
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 5px;">PIN code *</label>
+              <input type="text" name="pincode" required maxlength="6" placeholder="Pincode" style="width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #fff;">
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- 02 / Payment Method -->
+    <div style="background: #0d1d14; border: 1px solid #1f3b28; border-radius: 14px; padding: 24px;">
+      <span class="eyebrow">02 / HOW WOULD YOU LIKE TO PAY?</span>
+      <div style="display: grid; gap: 12px; margin-top: 14px;">
+        <label style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #07120c; border: 1px solid #284b33; border-radius: 10px; cursor: pointer;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <input type="radio" name="payment_method" value="cod" checked style="accent-color: #22c55e;">
+            <div>
+              <strong style="display: block; color: #f8fafc; font-size: 0.95rem;">Order via WhatsApp / COD</strong>
+              <span style="font-size: 0.8rem; color: #94a3b8;">Confirm your order and pay on delivery</span>
+            </div>
+          </div>
+          <span style="font-size: 0.78rem; font-weight: 700; color: #4ade80;">COD</span>
+        </label>
+
+        <label style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #07120c; border: 1px solid #284b33; border-radius: 10px; cursor: pointer;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <input type="radio" name="payment_method" value="razorpay" style="accent-color: #22c55e;">
+            <div>
+              <strong style="display: block; color: #f8fafc; font-size: 0.95rem;">Pay securely with Razorpay</strong>
+              <span style="font-size: 0.8rem; color: #94a3b8;">UPI, cards and supported payment methods</span>
+            </div>
+          </div>
+          <span style="color: #4ade80;">↗</span>
+        </label>
+      </div>
+
+      <button type="submit" class="button button-lime full-width" style="margin-top: 18px; width: 100%; justify-content: center;">
+        Place my order · ₹{{ total }} ↗
+      </button>
+      <p style="text-align: center; font-size: 0.78rem; color: #94a3b8; margin-top: 10px;">
+        By placing your order, you confirm that the delivery details are correct.
+      </p>
+    </div>
+
+  </form>
+
+  <!-- Right Side: Order Summary -->
+  <aside class="order-summary" style="background: #0d1d14; border: 1px solid #1f3b28; border-radius: 14px; padding: 24px;">
+    <span class="eyebrow">IN YOUR BAG</span>
+    <h2>Order summary</h2>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; margin: 12px 0; border-bottom: 1px solid #1c3624; padding-bottom: 12px;">
+      {% for item in cart_items %}
+        <div style="display: flex; justify-content: space-between; font-size: 0.88rem; color: #cbd5e1;">
+          <span>{{ item.product.name }} × {{ item.quantity }}</span>
+          <strong>₹{{ item.line_total }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div>
+      <span>Subtotal</span>
+      <strong>₹{{ subtotal }}</strong>
+    </div>
+    <div>
+      <span>Delivery</span>
+      <strong>{% if shipping %}₹{{ shipping }}{% else %}FREE{% endif %}</strong>
+    </div>
+    <div class="summary-total">
+      <span>Total</span>
+      <strong>₹{{ total }}</strong>
+    </div>
+    <p class="shipping-hint">Free delivery unlocked. Good choice!</p>
+  </aside>
+
+</section>
+{% endblock %}

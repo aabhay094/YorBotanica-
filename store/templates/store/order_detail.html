@@ -1,0 +1,153 @@
+{% extends 'store/base.html' %}
+{% block title %}Order #YB-{{ order.id }} – YOR BOTANICA{% endblock %}
+
+{% block content %}
+<section class="page-hero compact">
+  <span class="eyebrow">ORDER DETAILS &amp; TRACKING</span>
+  <h1>Tracking ID: <em>#YB-{{ order.id }}</em></h1>
+  <p>Placed on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+</section>
+
+<section class="section" style="max-width: 960px; margin: 0 auto; display: grid; gap: 24px;">
+
+  <div>
+    <a href="{% url 'store:profile' %}" style="color: #4ade80; text-decoration: none; font-weight: 600; font-size: 0.92rem;">← Back to My Account &amp; Orders</a>
+  </div>
+
+  <!-- 1. Live Delivery Status Timeline -->
+  <div style="background: #0d1d14; border: 1px solid #1f3b28; border-radius: 16px; padding: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 22px;">
+      <div>
+        <span class="eyebrow">SHIPMENT JOURNEY</span>
+        <h2 style="font-size: 1.35rem;">Live Delivery Status</h2>
+      </div>
+      <span style="padding: 6px 16px; border-radius: 20px; background: #143620; color: #4ade80; font-weight: 700; text-transform: uppercase; font-size: 0.82rem;">
+        ● {{ order.get_status_display }}
+      </span>
+    </div>
+
+    {% if order.status == 'cancelled' or order.status == 'failed' %}
+      <div style="padding: 16px; background: rgba(239, 68, 68, 0.12); border: 1px solid #ef4444; border-radius: 10px; color: #fca5a5;">
+        <strong>Order {{ order.get_status_display }}:</strong> This order has been cancelled or could not be completed. Please contact support for assistance.
+      </div>
+    {% else %}
+      <div style="display: grid; gap: 18px; position: relative; padding-left: 12px;">
+        <!-- Step 1: Confirmed -->
+        <div style="display: flex; align-items: flex-start; gap: 14px;">
+          <div style="width: 26px; height: 26px; border-radius: 50%; background: #22c55e; color: #03140a; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; flex-shrink: 0;">✓</div>
+          <div>
+            <strong style="color: #f8fafc; display: block;">Order Confirmed</strong>
+            <span style="font-size: 0.84rem; color: #94a3b8;">Your order has been received and our nursery team is preparing your plants ({{ order.created_at|date:"d M Y, h:i A" }}).</span>
+          </div>
+        </div>
+
+        <!-- Step 2: Shipped -->
+        <div style="display: flex; align-items: flex-start; gap: 14px;">
+          <div style="
+            width: 26px; height: 26px; border-radius: 50%;
+            background: {% if order.status == 'shipped' or order.status == 'delivered' %}#22c55e{% else %}#162c1e{% endif %};
+            color: {% if order.status == 'shipped' or order.status == 'delivered' %}#03140a{% else %}#64748b{% endif %};
+            border: 2px solid {% if order.status == 'shipped' or order.status == 'delivered' %}#22c55e{% else %}#284b33{% endif %};
+            display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; flex-shrink: 0;
+          ">{% if order.status == 'shipped' or order.status == 'delivered' %}✓{% else %}2{% endif %}</div>
+          <div>
+            <strong style="color: {% if order.status == 'shipped' or order.status == 'delivered' %}#f8fafc{% else %}#94a3b8{% endif %}; display: block;">Packed &amp; Shipped</strong>
+            <span style="font-size: 0.84rem; color: #94a3b8;">
+              {% if order.status == 'shipped' or order.status == 'delivered' %}
+                Your package has been dispatched from our nursery and is on its way.
+              {% else %}
+                Preparing for dispatch soon.
+              {% endif %}
+            </span>
+          </div>
+        </div>
+
+        <!-- Step 3: Delivered -->
+        <div style="display: flex; align-items: flex-start; gap: 14px;">
+          <div style="
+            width: 26px; height: 26px; border-radius: 50%;
+            background: {% if order.status == 'delivered' %}#22c55e{% else %}#162c1e{% endif %};
+            color: {% if order.status == 'delivered' %}#03140a{% else %}#64748b{% endif %};
+            border: 2px solid {% if order.status == 'delivered' %}#22c55e{% else %}#284b33{% endif %};
+            display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; flex-shrink: 0;
+          ">{% if order.status == 'delivered' %}✓{% else %}3{% endif %}</div>
+          <div>
+            <strong style="color: {% if order.status == 'delivered' %}#f8fafc{% else %}#94a3b8{% endif %}; display: block;">Delivered</strong>
+            <span style="font-size: 0.84rem; color: #94a3b8;">
+              {% if order.status == 'delivered' %}
+                Your green order has been successfully delivered!
+              {% else %}
+                Estimated delivery to your doorstep soon.
+              {% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- 2. All Ordered Products List with Images -->
+  <div style="background: #0d1d14; border: 1px solid #1f3b28; border-radius: 16px; padding: 24px;">
+    <span class="eyebrow">ITEMS IN THIS ORDER ({{ order.items.count }})</span>
+    <h2 style="font-size: 1.35rem; margin-bottom: 16px;">Ordered Plants &amp; Essentials</h2>
+
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      {% for item in order.items.all %}
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; background: #07120c; border: 1px solid #1c3624; border-radius: 12px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <a href="{% url 'store:product_detail' item.product.slug %}">
+              <img src="{{ item.product.image_url }}" alt="{{ item.product_name }}" style="width: 72px; height: 72px; border-radius: 10px; object-fit: cover; border: 1px solid #284b33;">
+            </a>
+            <div>
+              <a href="{% url 'store:product_detail' item.product.slug %}" style="color: #f8fafc; text-decoration: none; font-weight: 700; font-size: 1.02rem; display: block; margin-bottom: 4px;">
+                {{ item.product_name }}
+              </a>
+              <span style="font-size: 0.85rem; color: #94a3b8;">Unit Price: ₹{{ item.unit_price }} × Qty: <strong style="color: #4ade80;">{{ item.quantity }}</strong></span>
+            </div>
+          </div>
+
+          <div style="text-align: right;">
+            <strong style="color: #4ade80; font-size: 1.08rem;">₹{{ item.line_total }}</strong>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 3. Delivery Address & Payment Summary -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+    <div style="background: #0d1d14; border: 1px solid #1f3b28; border-radius: 16px; padding: 22px;">
+      <span class="eyebrow">DELIVERY ADDRESS</span>
+      <h3 style="margin: 6px 0 10px; color: #f8fafc;">{{ order.customer_name }}</h3>
+      <p style="color: #cbd5e1; font-size: 0.92rem; line-height: 1.6; margin-bottom: 8px;">
+        {{ order.address }}<br>
+        {{ order.city }}, {{ order.state }} - {{ order.pincode }}
+      </p>
+      <p style="color: #4ade80; font-size: 0.88rem; font-weight: 600;">📱 +91 {{ order.phone }}</p>
+    </div>
+
+    <div style="background: #0d1d14; border: 1px solid #1f3b28; border-radius: 16px; padding: 22px;">
+      <span class="eyebrow">PAYMENT SUMMARY</span>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px; font-size: 0.94rem;">
+        <div style="display: flex; justify-content: space-between; color: #cbd5e1;">
+          <span>Payment Mode</span>
+          <strong style="color: #f8fafc;">{{ order.get_payment_method_display }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; color: #cbd5e1;">
+          <span>Subtotal</span>
+          <strong>₹{{ order.subtotal }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; color: #cbd5e1;">
+          <span>Delivery</span>
+          <strong>{% if order.shipping %}₹{{ order.shipping }}{% else %}FREE{% endif %}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-top: 1px dashed #284b33; padding-top: 10px; margin-top: 4px; color: #4ade80; font-size: 1.1rem;">
+          <strong>Total Paid</strong>
+          <strong>₹{{ order.total }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+{% endblock %}

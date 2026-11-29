@@ -1,0 +1,56 @@
+{% extends 'store/base.html' %}
+{% block title %}Order #YB-{{ order.id }} – YOR BOTANICA{% endblock %}
+
+{% block content %}
+<section class="success-page">
+  <div class="success-icon">🌱</div>
+  
+  <span class="eyebrow">
+    {% if order.status == 'confirmed' %}
+      YOUR ORDER IS CONFIRMED
+    {% elif order.status == 'pending' %}
+      PAYMENT IN PROGRESS
+    {% else %}
+      ORDER UPDATE
+    {% endif %}
+  </span>
+
+  <h1>Thank you for<br><em>growing with us.</em></h1>
+
+  <p class="success-lead">
+    Tracking ID: #YB-{{ order.id }} · {{ order.get_status_display }}
+  </p>
+
+  {% if order.status == 'confirmed' %}
+    <p>We have received your order and are packing it with care. You can track live updates anytime in your account.</p>
+  {% elif order.status == 'failed' %}
+    <p>This order has not been paid successfully. Please contact support before placing it again to avoid duplicates.</p>
+  {% else %}
+    <p>Your order has been created. Please complete the payment step if prompted.</p>
+  {% endif %}
+
+  <div class="success-summary">
+    <div>
+      <span>Order total</span>
+      <strong>₹{{ order.total }}</strong>
+    </div>
+    <div>
+      <span>Payment method</span>
+      <strong>{{ order.get_payment_method_display }}</strong>
+    </div>
+    <div>
+      <span>Delivering to</span>
+      <strong>{{ order.address }}, {{ order.city }}, {{ order.state }} - {{ order.pincode }}</strong>
+    </div>
+  </div>
+
+  <div style="margin-top: 30px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+    <a class="button button-lime" href="{% url 'store:order_detail' order.id %}">
+      Track Your Order ↗
+    </a>
+    <a class="button button-ghost" href="{% url 'store:catalog' %}">
+      Continue exploring ↗
+    </a>
+  </div>
+</section>
+{% endblock %}

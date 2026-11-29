@@ -1,0 +1,265 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Shop Plants & Collections – YOR BOTANICA{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Horizontal Category Rail */
+  .flipkart-rail-wrapper {
+    background: #08140c;
+    border-bottom: 1px solid #1a3523;
+    padding: 14px 10px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  }
+
+  .rail-scroll {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .rail-scroll::-webkit-scrollbar {
+    height: 4px;
+  }
+  .rail-scroll::-webkit-scrollbar-thumb {
+    background: #1f3b28;
+    border-radius: 4px;
+  }
+
+  /* Main Category Circle Item */
+  .cat-circle-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    min-width: 74px;
+    max-width: 84px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .cat-circle-img {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #132418;
+    border: 2px solid #23432d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .cat-circle-card:hover .cat-circle-img {
+    transform: translateY(-2px);
+  }
+  .cat-circle-card.active .cat-circle-img {
+    border-color: #4ade80;
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.45);
+  }
+
+  .cat-circle-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cat-name-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .cat-circle-card.active .cat-name-label {
+    color: #4ade80;
+    font-weight: 700;
+  }
+
+  /* Subcategory Horizontal Pill Strip */
+  .subcat-rail-box {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #1c3823;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .subcat-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 6px;
+    background: #122418;
+    border: 1px solid #23432d;
+    border-radius: 30px;
+    text-decoration: none;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .subcat-pill img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .subcat-pill.active {
+    background: #22c55e;
+    color: #041b0e;
+    border-color: #4ade80;
+    font-weight: 700;
+  }
+
+  /* Product Grid */
+  .catalog-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+  }
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .prod-card {
+    background: #0f2015;
+    border: 1px solid #1c3623;
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .prod-card:hover {
+    transform: translateY(-3px);
+    border-color: #4ade80;
+  }
+  .prod-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+  }
+  .prod-content {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: space-between;
+  }
+  .prod-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #f1f5f9;
+  }
+  .prod-sub {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-bottom: 12px;
+  }
+  .prod-price-box {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #4ade80;
+  }
+  .prod-price-box del {
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Horizontal Categories Rail -->
+<section class="flipkart-rail-wrapper">
+  <div class="rail-scroll">
+    <a href="{% url 'store:catalog' %}" class="cat-circle-card {% if not active_category %}active{% endif %}">
+      <div class="cat-circle-img">
+        <span style="font-size: 1.6rem;">🪴</span>
+      </div>
+      <span class="cat-name-label">All Items</span>
+    </a>
+
+    {% for cat in categories %}
+      <a href="{% url 'store:catalog' %}?category={{ cat.slug }}" class="cat-circle-card {% if active_category == cat.slug %}active{% endif %}">
+        <div class="cat-circle-img">
+          <img src="{{ cat.image_url }}" alt="{{ cat.name }}">
+        </div>
+        <span class="cat-name-label">{{ cat.name }}</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  <!-- Subcategories Strip (Visible when a category is selected) -->
+  {% if subcategories %}
+    <div class="subcat-rail-box">
+      <span style="font-size: 0.72rem; color: #4ade80; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; white-space: nowrap;">
+        {{ selected_cat_obj.name }} ❯
+      </span>
+      <div class="rail-scroll">
+        <a href="{% url 'store:catalog' %}?category={{ active_category }}" class="subcat-pill {% if not active_subcategory %}active{% endif %}">
+          All {{ selected_cat_obj.name }}
+        </a>
+        {% for sub in subcategories %}
+          <a href="{% url 'store:catalog' %}?category={{ active_category }}&subcategory={{ sub.slug }}" class="subcat-pill {% if active_subcategory == sub.slug %}active{% endif %}">
+            <img src="{{ sub.image_url }}" alt="{{ sub.name }}">
+            <span>{{ sub.name }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Product Catalog Grid -->
+<div class="catalog-container">
+  {% if search_query %}
+    <p style="color: #94a3b8; margin-bottom: 20px;">Search results for "<strong>{{ search_query }}</strong>"</p>
+  {% endif %}
+
+  <div class="catalog-grid">
+    {% for product in products %}
+      <a href="{% url 'store:product_detail' product.slug %}" class="prod-card">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+        <div class="prod-content">
+          <div>
+            <div class="prod-title">{{ product.name }}</div>
+            <div class="prod-sub">{{ product.category.name }}{% if product.subcategory %} · {{ product.subcategory.name }}{% endif %}</div>
+          </div>
+          <div class="prod-price-box">
+            ₹{{ product.selling_price }}
+            {% if product.discount_price and product.discount_price < product.price %}
+              <del>₹{{ product.price }}</del>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+    {% empty %}
+      <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: #94a3b8;">
+        <h3>No products found</h3>
+        <p>New botanical additions are arriving soon.</p>
+        <a href="{% url 'store:catalog' %}" style="display: inline-block; margin-top: 14px; padding: 8px 18px; background: #22c55e; color: #041b0e; border-radius: 8px; text-decoration: none; font-weight: 600;">View All Plants</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

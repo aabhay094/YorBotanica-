@@ -1,0 +1,267 @@
+{% extends 'store/base.html' %}
+{% block title %}My Account & Orders – YOR BOTANICA{% endblock %}
+
+{% block content %}
+<section class="page-hero compact">
+  <span class="eyebrow">MEMBER SANCTUARY</span>
+  <h1>My Account &amp; <em>Orders.</em></h1>
+</section>
+
+<section class="section" style="max-width: 1000px; margin: 0 auto; display: grid; gap: 28px;">
+
+  <!-- 1. Aesthetic Member Profile Card -->
+  <div style="
+    background: linear-gradient(135deg, #0e2418 0%, #07130c 100%);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+  ">
+    <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+      <div>
+        {% if profile.avatar %}
+          <img src="{{ profile.avatar.url }}" alt="{{ profile.full_name }}" style="width: 86px; height: 86px; border-radius: 50%; object-fit: cover; border: 3px solid #22c55e; box-shadow: 0 0 18px rgba(34, 197, 94, 0.4);">
+        {% else %}
+          <div style="width: 86px; height: 86px; border-radius: 50%; background: #143620; border: 3px solid #22c55e; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; color: #4ade80;">
+            {{ profile.full_name|default:request.user.username|slice:":1"|upper }}
+          </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <span style="font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; color: #4ade80; font-weight: 700;">BOTANICA MEMBER</span>
+        <h2 style="font-size: 1.55rem; margin: 2px 0 4px; color: #f8fafc;">{{ profile.full_name|default:request.user.username }}</h2>
+        <p style="color: #94a3b8; font-size: 0.92rem; margin-bottom: 4px;">📱 +91 {{ profile.phone }}</p>
+        {% if profile.address %}
+          <p style="color: #cbd5e1; font-size: 0.88rem;">📍 {{ profile.address }}, {{ profile.city }}{% if profile.pincode %} - {{ profile.pincode }}{% endif %}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 16px; background: rgba(5, 14, 9, 0.75); padding: 14px 20px; border-radius: 12px; border: 1px solid #1d3a27;">
+      <div style="text-align: center;">
+        <strong style="display: block; font-size: 1.35rem; color: #4ade80;">{{ orders|length }}</strong>
+        <span style="font-size: 0.78rem; color: #94a3b8;">Total Orders</span>
+      </div>
+      <div style="width: 1px; background: #1d3a27;"></div>
+      <div style="text-align: center;">
+        <strong style="display: block; font-size: 1.35rem; color: #4ade80;">{{ extra_addresses|length|add:1 }}</strong>
+        <span style="font-size: 0.78rem; color: #94a3b8;">Addresses</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Clickable Order Cards with Up to 3 Thumbnails & Tracking Bar -->
+  <div style="background: #0d1d14; border: 1px solid #1f3b28; border-radius: 14px; padding: 24px;">
+    <span class="eyebrow">LIVE ORDER TRACKING</span>
+    <h2 style="margin-bottom: 16px;">Your Orders &amp; Status</h2>
+
+    {% if orders %}
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for order in orders %}
+          <a href="{% url 'store:order_detail' order.id %}" style="
+            display: block;
+            text-decoration: none;
+            padding: 18px;
+            background: #07120c;
+            border: 1px solid #22c55e55;
+            border-radius: 12px;
+            transition: border-color 0.2s, transform 0.2s;
+          ">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+              <div>
+                <strong style="color: #4ade80; font-size: 1.08rem;">Tracking ID: #YB-{{ order.id }}</strong>
+                <span style="display: block; font-size: 0.82rem; color: #94a3b8; margin-top: 2px;">
+                  Placed on {{ order.created_at|date:"d M Y, h:i A" }} · {{ order.items.count }} item{{ order.items.count|pluralize }}
+                </span>
+              </div>
+              <span style="padding: 5px 14px; border-radius: 20px; background: #143620; color: #4ade80; font-weight: 700; text-transform: uppercase; font-size: 0.76rem; letter-spacing: 0.5px;">
+                ● {{ order.status }}
+              </span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+              {% for item in order.items.all|slice:":3" %}
+                <div style="position: relative; width: 62px; height: 62px; border-radius: 10px; overflow: hidden; border: 1px solid #254630; background: #0d1d14;">
+                  <img src="{{ item.product.image_url }}" alt="{{ item.product_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                  {% if item.quantity > 1 %}
+                    <span style="position: absolute; bottom: 2px; right: 2px; background: rgba(3, 20, 10, 0.88); color: #4ade80; font-size: 0.68rem; font-weight: 800; padding: 1px 5px; border-radius: 6px;">×{{ item.quantity }}</span>
+                  {% endif %}
+                </div>
+              {% endfor %}
+
+              {% if order.items.count > 3 %}
+                <div style="
+                  height: 62px;
+                  padding: 0 14px;
+                  border-radius: 10px;
+                  background: #13291b;
+                  border: 1px dashed #4ade8088;
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  justify-content: center;
+                  color: #4ade80;
+                  font-weight: 700;
+                  font-size: 0.85rem;
+                ">
+                  <span>+{{ order.items.count|add:"-3" }} more</span>
+                  <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500;">items</span>
+                </div>
+              {% endif %}
+            </div>
+
+            <div style="margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: #94a3b8; margin-bottom: 5px;">
+                <span style="color: #4ade80; font-weight: 600;">Confirmed</span>
+                <span style="{% if order.status == 'shipped' or order.status == 'delivered' %}color: #4ade80; font-weight: 600;{% endif %}">Shipped</span>
+                <span style="{% if order.status == 'delivered' %}color: #4ade80; font-weight: 600;{% endif %}">Delivered</span>
+              </div>
+              <div style="width: 100%; height: 5px; background: #162c1e; border-radius: 4px; overflow: hidden;">
+                <div style="
+                  height: 100%;
+                  background: {% if order.status == 'cancelled' or order.status == 'failed' %}#ef4444{% else %}#22c55e{% endif %};
+                  width: {% if order.status == 'delivered' %}100%{% elif order.status == 'shipped' %}66%{% elif order.status == 'confirmed' %}33%{% else %}15%{% endif %};
+                  border-radius: 4px;
+                "></div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #1b3323; padding-top: 10px; font-size: 0.9rem;">
+              <span style="color: #cbd5e1;">Total: <strong style="color: #4ade80;">₹{{ order.total }}</strong> ({{ order.payment_method|upper }})</span>
+              <span style="color: #4ade80; font-weight: 700; font-size: 0.86rem;">Track &amp; View Details ↗</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="padding: 24px; text-align: center; background: #07120c; border-radius: 10px; border: 1px dashed #23422d;">
+        <p style="color: #94a3b8; margin-bottom: 14px;">You haven't placed any orders with this mobile number yet.</p>
+        <a href="{% url 'store:catalog' %}" class="button button-lime">Shop Plants ↗</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- 3. Edit Profile & Upload Photo -->
+  <div style="background: #0d1d14; border: 1px solid #1f3b28; border-radius: 14px; padding: 24px;">
+    <span class="eyebrow">PROFILE SETTINGS</span>
+    <h2 style="margin-bottom: 16px;">Edit Profile &amp; Photo</h2>
+
+    <form method="post" action="{% url 'store:profile' %}" enctype="multipart/form-data" style="display: grid; gap: 14px;">
+      {% csrf_token %}
+      <input type="hidden" name="save_profile" value="1">
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+        <div>
+          <label style="display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px;">Full Name</label>
+          <input type="text" name="full_name" value="{{ profile.full_name }}" placeholder="Your Full Name" style="width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #f1f5f9;">
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px;">Profile Photo</label>
+          <input type="file" name="avatar" accept="image/*" style="width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #cbd5e1;">
+        </div>
+      </div>
+
+      <div>
+        <label style="display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px;">Primary Address</label>
+        <textarea name="address" rows="2" placeholder="House No., Street, Area" style="width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #f1f5f9;">{{ profile.address }}</textarea>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
+        <div>
+          <label style="display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px;">City</label>
+          <input type="text" name="city" value="{{ profile.city }}" placeholder="City" style="width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #f1f5f9;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px;">State</label>
+          <input type="text" name="state" value="{{ profile.state }}" placeholder="State" style="width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #f1f5f9;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px;">Pincode</label>
+          <input type="text" name="pincode" value="{{ profile.pincode }}" placeholder="Pincode" style="width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #f1f5f9;">
+        </div>
+      </div>
+
+      <div>
+        <button type="submit" class="button button-lime">Update Profile</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 4. Additional Saved Addresses (+ Add More Address) -->
+  <div style="background: #0d1d14; border: 1px solid #1f3b28; border-radius: 14px; padding: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+      <div>
+        <span class="eyebrow">ADDRESS BOOK</span>
+        <h2>Saved Addresses</h2>
+      </div>
+      <button type="button" onclick="document.getElementById('new-address-box').style.display='block'" class="button button-lime">
+        + Add More Address
+      </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+      <div style="padding: 16px; background: #07120c; border: 1px solid #22c55e66; border-radius: 10px;">
+        <span style="display: inline-block; padding: 3px 10px; border-radius: 12px; background: #143620; color: #4ade80; font-size: 0.75rem; font-weight: 700; margin-bottom: 8px;">PRIMARY</span>
+        <p style="color: #e2e8f0; font-size: 0.92rem; line-height: 1.5;">
+          {{ profile.address|default:"No primary address set" }}<br>
+          {{ profile.city }}{% if profile.state %}, {{ profile.state }}{% endif %}{% if profile.pincode %} - {{ profile.pincode }}{% endif %}
+        </p>
+      </div>
+
+      {% for addr in extra_addresses %}
+        <div style="padding: 16px; background: #07120c; border: 1px solid #1f3b28; border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+          <div>
+            <span style="display: inline-block; padding: 3px 10px; border-radius: 12px; background: #182e20; color: #94a3b8; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">{{ addr.label }}</span>
+            <p style="color: #e2e8f0; font-size: 0.92rem; line-height: 1.5;">
+              {{ addr.address }}<br>
+              {{ addr.city }}{% if addr.state %}, {{ addr.state }}{% endif %} - {{ addr.pincode }}
+            </p>
+          </div>
+          <form method="post" action="{% url 'store:profile' %}" style="text-align: right;">
+            {% csrf_token %}
+            <input type="hidden" name="delete_address_id" value="{{ addr.id }}">
+            <button type="submit" style="background: none; border: none; color: #f87171; font-size: 0.82rem; cursor: pointer;">Remove 🗑️</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div id="new-address-box" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid #1f3b28;">
+      <h3 style="margin-bottom: 12px; color: #4ade80;">Add New Delivery Address</h3>
+      <form method="post" action="{% url 'store:profile' %}" style="display: grid; gap: 12px;">
+        {% csrf_token %}
+        <input type="hidden" name="add_extra_address" value="1">
+
+        <div>
+          <label style="display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px;">Address Label (e.g., Home, Office, Hostel)</label>
+          <input type="text" name="label" value="Office" required style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #f1f5f9;">
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px;">Street Address *</label>
+          <textarea name="extra_address" rows="2" required placeholder="House/Flat No., Building, Area" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #f1f5f9;"></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
+          <input type="text" name="extra_city" required placeholder="City *" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #f1f5f9;">
+          <input type="text" name="extra_state" placeholder="State" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #f1f5f9;">
+          <input type="text" name="extra_pincode" required placeholder="Pincode *" maxlength="6" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #284b33; background: #07120c; color: #f1f5f9;">
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="submit" class="button button-lime">Save New Address</button>
+          <button type="button" onclick="document.getElementById('new-address-box').style.display='none'" style="padding: 10px 16px; border-radius: 8px; border: 1px solid #284b33; background: transparent; color: #94a3b8; cursor: pointer;">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</section>
+{% endblock %}

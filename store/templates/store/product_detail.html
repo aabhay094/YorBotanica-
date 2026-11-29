@@ -1,0 +1,162 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ product.name }} – YOR BOTANICA{% endblock %}
+
+{% block content %}
+<section class="section detail-layout">
+  <div class="detail-image">
+    <img src="{{ product.image_url }}" alt="{{ product.name }}">
+  </div>
+  <div class="detail-copy">
+    <span class="eyebrow">{{ product.category.name }} / {{ product.subcategory.name }}</span>
+    <h1>{{ product.name }}</h1>
+    <div class="price detail-price">
+      {% if product.discount_price %}
+        <strong>₹{{ product.discount_price }}</strong>
+        <del>₹{{ product.price }}</del>
+      {% else %}
+        <strong>₹{{ product.price }}</strong>
+      {% endif %}
+    </div>
+    <p>{{ product.description }}</p>
+    <p class="stock-note">* {% if product.stock %}Ready to find a home · {{ product.stock }} available{% else %}Currently out of stock{% endif %}</p>
+    
+    <form method="post" action="{% url 'store:add_to_cart' product.id %}" class="detail-form">
+      {% csrf_token %}
+      <label>Quantity <input type="number" name="quantity" min="1" max="{{ product.stock|default:1 }}" value="1"></label>
+      <button class="button button-lime" {% if not product.stock %}disabled{% endif %}>Add to bag ↗</button>
+    </form>
+
+    <!-- Room Preview Button -->
+    <button type="button" class="button" onclick="openRoomModal()" style="margin-top: 10px; width: 100%; background: #1b3824; border: 1px solid #4ade80; color: #fff; cursor: pointer; padding: 12px; border-radius: 6px; font-weight: 600;">
+      🌿 Preview in Your Space
+    </button>
+
+    <div class="detail-note" style="margin-top: 18px;">
+      <b>THE YOR TOUCH</b>
+      <p>Every order is packed with care. Free delivery on order totals above ₹499; ₹60 delivery applies to totals of ₹499 or less.</p>
+    </div>
+  </div>
+</section>
+
+{% if related_products %}
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">MORE TO LOVE</span>
+      <h2>Grows well <em>together.</em></h2>
+    </div>
+  </div>
+  <div class="product-grid">
+    {% for item in related_products %}
+    <article class="product-card">
+      <a class="product-image" href="{% url 'store:product_detail' item.slug %}">
+        <img src="{{ item.image_url }}" alt="{{ item.name }}">
+      </a>
+      <h3><a href="{% url 'store:product_detail' item.slug %}">{{ item.name }}</a></h3>
+      <div class="price"><strong>₹{{ item.selling_price }}</strong></div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Room Preview Modal -->
+<div id="roomModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:99999; justify-content:center; align-items:center; flex-direction:column; padding:15px; box-sizing:border-box;">
+  <div style="background:#132219; border:1px solid #2d4a36; border-radius:12px; max-width:480px; width:100%; padding:20px; color:#fff; position:relative; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
+    <button onclick="closeRoomModal()" style="position:absolute; top:10px; right:15px; background:none; border:none; color:#fff; font-size:26px; cursor:pointer;">&times;</button>
+    <h3 style="margin-top:0; margin-bottom:10px; font-size:18px; color:#6ee7b7;">🌱 Preview Plant in Your Space</h3>
+
+    <!-- Step 1: Upload Photo -->
+    <div id="uploadStep">
+      <p style="font-size:14px; color:#b5c9bc; line-height:1.4; margin-bottom:10px;">Upload a photo of your room, desk, or balcony to see how this plant fits:</p>
+      <input type="file" id="roomInput" accept="image/*" style="width:100%; box-sizing:border-box; padding:10px; border-radius:6px; background:#0b140e; color:#fff; border:1px solid #2d4a36; margin-bottom:14px;">
+      <button onclick="processRoomImage()" style="width:100%; padding:12px; background:#22c55e; color:#051d10; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Preview in Your Space ↗</button>
+    </div>
+
+    <!-- Step 2: Interactive Room Preview Canvas -->
+    <div id="previewStep" style="display:none;">
+      <div id="previewContainer" style="position:relative; width:100%; height:340px; border-radius:8px; overflow:hidden; background:#000;">
+        <img id="roomBg" style="width:100%; height:100%; object-fit:cover;">
+        <img id="plantLayer" src="{{ product.image_url }}" style="position:absolute; width:130px; bottom:20px; left:50%; transform:translateX(-50%); cursor:grab; touch-action:none; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.6));">
+      </div>
+      <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+        <label style="font-size:13px; color:#b5c9bc;">Plant Size:</label>
+        <input type="range" id="sizeSlider" min="50" max="280" value="130" oninput="resizePlant(this.value)" style="width:70%;">
+      </div>
+      <small style="color:#94a3b8; display:block; text-align:center; margin-top:10px;">👆 Drag the plant anywhere in your room to position it</small>
+    </div>
+  </div>
+</div>
+
+<script>
+function openRoomModal() {
+  document.getElementById('roomModal').style.display = 'flex';
+}
+
+function closeRoomModal() {
+  document.getElementById('roomModal').style.display = 'none';
+  document.getElementById('uploadStep').style.display = 'block';
+  document.getElementById('previewStep').style.display = 'none';
+  document.getElementById('roomInput').value = '';
+}
+
+function processRoomImage() {
+  const fileInput = document.getElementById('roomInput');
+  if (!fileInput.files || !fileInput.files[0]) {
+    alert("Please select a photo first.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('roomBg').src = e.target.result;
+    document.getElementById('uploadStep').style.display = 'none';
+    document.getElementById('previewStep').style.display = 'block';
+    initDrag();
+  };
+  reader.readAsDataURL(fileInput.files[0]);
+}
+
+function resizePlant(val) {
+  document.getElementById('plantLayer').style.width = val + 'px';
+}
+
+function initDrag() {
+  const el = document.getElementById('plantLayer');
+  let isDragging = false, startX, startY, initialLeft, initialTop;
+
+  function onStart(e) {
+    isDragging = true;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    startX = clientX;
+    startY = clientY;
+    initialLeft = el.offsetLeft;
+    initialTop = el.offsetTop;
+    el.style.cursor = 'grabbing';
+  }
+
+  function onMove(e) {
+    if (!isDragging) return;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    el.style.left = (initialLeft + (clientX - startX)) + 'px';
+    el.style.top = (initialTop + (clientY - startY)) + 'px';
+    el.style.transform = 'none';
+  }
+
+  function onEnd() {
+    isDragging = false;
+    el.style.cursor = 'grab';
+  }
+
+  el.addEventListener('mousedown', onStart);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onEnd);
+
+  el.addEventListener('touchstart', onStart);
+  window.addEventListener('touchmove', onMove);
+  window.addEventListener('touchend', onEnd);
+}
+</script>
+{% endblock %}

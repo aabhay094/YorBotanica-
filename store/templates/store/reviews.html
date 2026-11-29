@@ -1,0 +1,35 @@
+{% extends 'store/base.html' %}
+{% block title %}Customer Reviews – YOR BOTANICA{% endblock %}
+
+{% block content %}
+<section style="max-width: 1000px; margin: 0 auto; padding: 40px 20px;">
+  <div style="text-align: center; margin-bottom: 40px;">
+    <span style="color: #4ade80; font-size: 0.85rem; letter-spacing: 1.5px; font-weight: 700;">COMMUNITY LOVE</span>
+    <h1 style="font-size: 2.4rem; color: #fff; margin-top: 8px;">Customer Stories &amp; Reviews</h1>
+    <p style="color: #94a3b8; max-width: 550px; margin: 10px auto;">What plant lovers across the country are saying about YOR BOTANICA.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px;">
+    {% for r in reviews %}
+      <div style="background: #0e1e14; border: 1px solid #1f3b28; border-radius: 14px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.3);">
+        <div style="color: #fbbf24; font-size: 1.1rem; margin-bottom: 10px;">
+          {% for i in "12345"|make_list %}
+            {% if forloop.counter <= r.rating %}★{% else %}☆{% endif %}
+          {% endfor %}
+        </div>
+        <p style="color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; font-style: italic; margin-bottom: 16px;">
+          "{{ r.comment }}"
+        </p>
+        <div style="border-top: 1px solid #1c3624; padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="color: #4ade80; font-weight: 600; font-size: 0.9rem;">{{ r.customer_name }}</span>
+          {% if r.product %}
+            <span style="color: #64748b; font-size: 0.8rem;">on {{ r.product.name }}</span>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <p style="text-align: center; grid-column: 1/-1; color: #94a3b8; padding: 40px;">No customer reviews yet. Be the first to share your plant experience from any product page!</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'store/base.html' %}
+{% block title %}Your Bag – YOR BOTANICA{% endblock %}
+
+{% block content %}
+<section class="page-hero compact">
+  <span class="eyebrow">YOUR BOTANICAL FINDS</span>
+  <h1>Your <em>bag.</em></h1>
+</section>
+
+<section class="section cart-layout">
+  <div class="cart-items">
+    {% for row in cart_items %}
+      <article class="cart-row">
+        <img src="{{ row.product.image_url }}" alt="{{ row.product.name }}">
+        <div class="cart-product">
+          <h3><a href="{% url 'store:product_detail' row.product.slug %}">{{ row.product.name }}</a></h3>
+          <p>{{ row.product.subcategory.name }}</p>
+          <strong>₹{{ row.product.selling_price }}</strong>
+        </div>
+
+        <div class="quantity-form" style="display: flex; align-items: center; gap: 8px;">
+          <form method="post" action="{% url 'store:update_cart' row.product.id %}" style="display: inline;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="decrease">
+            <button type="submit" aria-label="Decrease quantity">−</button>
+          </form>
+
+          <span style="min-width: 24px; text-align: center; font-weight: 700;">{{ row.quantity }}</span>
+
+          <form method="post" action="{% url 'store:update_cart' row.product.id %}" style="display: inline;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="increase">
+            <button type="submit" aria-label="Increase quantity">+</button>
+          </form>
+        </div>
+
+        <strong>₹{{ row.line_total }}</strong>
+
+        <form method="post" action="{% url 'store:remove_from_cart' row.product.id %}">
+          {% csrf_token %}
+          <button class="remove-link" aria-label="Remove {{ row.product.name }}">×</button>
+        </form>
+      </article>
+    {% empty %}
+      <div class="empty-cart">
+        <span>✻</span>
+        <h2>Your bag is taking a little breather.</h2>
+        <p>Find a leafy friend or a thoughtful little thing to bring home.</p>
+        <a class="button button-lime" href="{% url 'store:catalog' %}">Explore catalog ↗</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if cart_items %}
+    <aside class="order-summary">
+      <span class="eyebrow">THE TOTALS</span>
+      <h2>Order summary</h2>
+      <div>
+        <span>Subtotal</span>
+        <strong>₹{{ subtotal }}</strong>
+      </div>
+      <div>
+        <span>Delivery</span>
+        <strong>{% if shipping %}₹{{ shipping }}{% else %}FREE{% endif %}</strong>
+      </div>
+      {% if subtotal <= 499 %}
+        <p class="shipping-hint">Add items worth ₹500 or more to qualify for free delivery.</p>
+      {% else %}
+        <p class="shipping-hint">Lovely — your delivery is on us.</p>
+      {% endif %}
+      <div class="summary-total">
+        <span>Total</span>
+        <strong>₹{{ total }}</strong>
+      </div>
+      <a class="button button-lime full-width" href="{% url 'store:checkout' %}">Continue to checkout ↗</a>
+      <a class="continue-link" href="{% url 'store:catalog' %}">← Keep exploring</a>
+    </aside>
+  {% endif %}
+</section>
+{% endblock %}

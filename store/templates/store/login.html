@@ -1,0 +1,188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login with OTP – YOR BOTANICA</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { width: 100%; min-height: 100%; background: #060d09; color: #fff; overflow-x: hidden; }
+
+    .video-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .video-container video {
+      width: 100%; height: 100%;
+      object-fit: cover; opacity: 0.5;
+    }
+    .video-overlay {
+      position: absolute; top:0; left:0; width:100%; height:100%;
+      background: radial-gradient(circle at center, rgba(6, 13, 9, 0.4) 0%, rgba(6, 13, 9, 0.92) 100%);
+      z-index: 2;
+    }
+    .split-layout {
+      position: relative; z-index: 3; display: flex; min-height: 100vh;
+    }
+    .brand-side {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px; text-align: center;
+    }
+    .brand-logo-img {
+      max-width: 280px; max-height: 180px; object-fit: contain; filter: drop-shadow(0 0 25px rgba(74, 222, 128, 0.4)); margin-bottom: 15px;
+    }
+    .form-side {
+      flex: 1; display: flex; justify-content: center; align-items: center; padding: 30px 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 430px; background: rgba(14, 28, 20, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 18px; padding: 32px 26px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 5px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 11px 13px; border-radius: 8px; background: rgba(5, 14, 9, 0.9);
+      border: 1px solid #284431; color: #fff; font-size: 0.96rem; outline: none;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: #4ade80; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-submit {
+      width: 100%; padding: 13px; background: #22c55e; color: #031c0e; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 6px;
+    }
+    .btn-submit:hover { background: #4ade80; }
+    .btn-guest {
+      width: 100%; padding: 12px; background: transparent; color: #cbd5e1; border: 1px solid #284431; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-guest:hover { background: #132418; color: #4ade80; border-color: #4ade80; }
+    @media (max-width: 768px) {
+      .split-layout { flex-direction: column; }
+      .brand-side { padding: 30px 20px 10px; }
+      .brand-logo-img { max-width: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="video-container">
+    <video autoplay loop muted playsinline webkit-playsinline preload="auto">
+      <source src="https://assets.codepen.io/319606/tactus-waves-hero-sm.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+  </div>
+
+  <div class="split-layout">
+    <div class="brand-side">
+      {% if site_settings and site_settings.logo %}
+        <img class="brand-logo-img" src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}">
+      {% else %}
+        <h2 style="font-size:2.2rem; color:#6ee7b7; font-weight:800;">YOR BOTANICA</h2>
+      {% endif %}
+      <p style="color:#94a3b8; font-size:0.95rem; margin-top:8px;">Curated Botanical Living for Modern Sanctuaries</p>
+    </div>
+
+    <div class="form-side">
+      <div class="login-card">
+
+        {% if messages %}
+          {% for m in messages %}
+            <div style="background: rgba(34, 197, 94, 0.2); border: 1px solid #4ade80; color: #86efac; padding: 11px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; text-align: center; margin-bottom: 16px;">
+              {{ m }}
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        {% if needs_onboarding %}
+          <!-- Step 3: New User Registration Details -->
+          <h3 style="font-size:1.45rem; margin-bottom:4px;">Complete Your Profile</h3>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:18px;">First-time login for <strong style="color:#4ade80;">+91 {{ phone_sent }}</strong>. Add your delivery details:</p>
+
+          <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action_complete_profile" value="1">
+
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" name="full_name" required placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+              <label>Primary Delivery Address *</label>
+              <textarea name="address" rows="2" required placeholder="House No., Street, Landmark"></textarea>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>City *</label>
+                <input type="text" name="city" required placeholder="e.g. Lucknow">
+              </div>
+              <div class="form-group">
+                <label>State *</label>
+                <input type="text" name="state" required placeholder="e.g. Uttar Pradesh">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Pincode *</label>
+              <input type="text" name="pincode" required placeholder="6-digit Pincode" maxlength="6">
+            </div>
+
+            <button type="submit" class="btn-submit">Save &amp; Enter Store ↗</button>
+          </form>
+
+        {% elif not otp_sent %}
+          <!-- Step 1: Send OTP Form -->
+          <h3 style="font-size:1.6rem; margin-bottom:6px;">Instant OTP Login</h3>
+          <p style="color:#94a3b8; font-size:0.88rem; margin-bottom:20px;">Enter your phone number to receive a secure code</p>
+
+          <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action_send_otp" value="1">
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="tel" name="phone" required placeholder="10-digit number (e.g. 9876543210)" maxlength="10">
+            </div>
+            <button type="submit" class="btn-submit">Send OTP ↗</button>
+          </form>
+
+          <form method="POST" style="margin-top: 14px;">
+            {% csrf_token %}
+            <input type="hidden" name="action_guest_login" value="1">
+            <div style="display: flex; align-items: center; gap: 8px; margin: 12px 0; color: #64748b; font-size: 0.8rem;">
+              <span style="flex:1; height:1px; background:#1c3624;"></span> OR <span style="flex:1; height:1px; background:#1c3624;"></span>
+            </div>
+            <button type="submit" class="btn-guest">🌿 Continue as Guest</button>
+          </form>
+
+        {% else %}
+          <!-- Step 2: Verify OTP Form -->
+          <h3 style="font-size:1.6rem; margin-bottom:6px;">Verify Code</h3>
+          <p style="color:#94a3b8; font-size:0.88rem; margin-bottom:20px;">Enter 4-Digit OTP sent to {{ phone_sent }}</p>
+
+          <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action_verify_otp" value="1">
+            <div class="form-group">
+              <label>4-Digit OTP</label>
+              <input type="text" name="otp" required placeholder="• • • •" maxlength="4" autofocus style="text-align:center; font-size:1.4rem; letter-spacing:8px;">
+            </div>
+            <button type="submit" class="btn-submit">Verify OTP ↗</button>
+            <div style="text-align:center; margin-top:14px;">
+              <a href="{% url 'store:login' %}" style="color:#94a3b8; font-size:0.85rem; text-decoration:none;">Change Phone Number</a>
+            </div>
+          </form>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const vid = document.querySelector(".video-container video");
+      if (vid) { vid.muted = true; vid.play().catch(() => {}); }
+    });
+  </script>
+</body>
+</html>

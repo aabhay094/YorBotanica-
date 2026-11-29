@@ -1,0 +1,367 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F1F16">
+  <title>{% block title %}{% endblock %}YOR BOTANICA – Living, Curated</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+  
+  <style>
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    /* Hero section sharp full-width edges (no rounded bottom) */
+    .tactus-hero, .tactus-hero .video-wrap, .tactus-hero video, .tactus-hero .gradient-overlay {
+      border-radius: 0 !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      width: 100% !important;
+    }
+
+    /* 1. Cinematic Intro Screen Overlay */
+    #intro-curtain {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at center, rgba(6, 17, 10, 0.94) 0%, rgba(2, 8, 4, 0.98) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 99999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #intro-logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: introGlow 1.8s ease-in-out infinite alternate;
+    }
+
+    #intro-logo-box img {
+      max-height: 140px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 0 35px rgba(74, 222, 128, 0.75));
+      transform: scale(1.1);
+      transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes introGlow {
+      from { transform: scale(1); filter: drop-shadow(0 0 25px rgba(74, 222, 128, 0.5)); }
+      to { transform: scale(1.05); filter: drop-shadow(0 0 45px rgba(74, 222, 128, 0.9)); }
+    }
+
+    /* Page Blur initially */
+    .app-root-blur {
+      filter: blur(14px);
+      transform: scale(0.98);
+      transition: filter 0.9s ease, transform 0.9s ease;
+    }
+
+    .app-root-revealed {
+      filter: none;
+      transform: none;
+    }
+
+    /* 2. Slide-in Drawer styling */
+    #mobile-drawer-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      z-index: 9998;
+    }
+    #mobile-drawer {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 290px;
+      height: 100vh;
+      background: #09150e;
+      border-left: 1px solid #1f3b28;
+      z-index: 9999;
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: -10px 0 35px rgba(0, 0, 0, 0.85);
+      box-sizing: border-box;
+      visibility: hidden;
+    }
+    #mobile-drawer.open {
+      right: 0;
+      visibility: visible;
+    }
+    .drawer-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+    }
+    .drawer-nav a:hover {
+      background: #14281b;
+      color: #4ade80;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cinematic Splash Curtain with Floating Logo -->
+  <div id="intro-curtain">
+    <div id="intro-logo-box">
+      {% if site_settings and site_settings.logo %}
+        <img id="splash-img" src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}">
+      {% else %}
+        <h1 style="color: #4ade80; font-size: 2.5rem; letter-spacing: 3px; font-weight: 800;">YOR BOTANICA</h1>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Slide-In Drawer & Overlay (Outside #app-root so fixed positioning works cleanly) -->
+  <div id="mobile-drawer-overlay" onclick="toggleDrawer()"></div>
+  <aside id="mobile-drawer">
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <span style="font-weight: 800; color: #4ade80; letter-spacing: 1px; font-size: 0.9rem;">MENU</span>
+        <button type="button" onclick="toggleDrawer()" style="background: none; border: none; color: #cbd5e1; font-size: 1.6rem; cursor: pointer;">×</button>
+      </div>
+      <nav class="drawer-nav" style="display: flex; flex-direction: column; gap: 8px;">
+        <a href="{% url 'store:home' %}">🌿 Home</a>
+        <a href="{% url 'store:catalog' %}">🪴 Shop All Plants</a>
+        <a href="{% url 'store:gallery' %}">🖼️ Green Gallery</a>
+        <a href="{% url 'store:reviews' %}">⭐ Customer Reviews</a>
+        <a href="{% url 'store:cart' %}">🛍️ My Bag</a>
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'store:profile' %}">👤 My Account & Track Orders</a>
+        {% endif %}
+      </nav>
+    </div>
+
+    <!-- Login / Logout inside Drawer -->
+    <div style="border-top: 1px solid #1c3624; padding-top: 18px;">
+      {% if request.user.is_authenticated %}
+        <div style="margin-bottom: 10px; font-size: 0.85rem; color: #94a3b8;">
+          Logged in as <b style="color: #4ade80;">{{ request.user.username }}</b>
+        </div>
+        <a href="{% url 'store:logout' %}" style="display: block; text-align: center; padding: 11px; background: #182e20; color: #f87171; border-radius: 8px; text-decoration: none; font-weight: 600;">Logout</a>
+      {% else %}
+        <a href="{% url 'store:login' %}" style="display: block; text-align: center; padding: 12px; background: #22c55e; color: #051d10; border-radius: 8px; text-decoration: none; font-weight: 700;">Login with Mobile ↗</a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div id="app-root" class="app-root-blur">
+    
+    <div class="announcement">
+      A little more 🟩green, delivered to your door · <strong>FREE DELIVERY ON ALL ORDERS</strong>
+    </div>
+
+    <!-- Clean Corner-to-Corner Navbar -->
+    <header class="site-header" style="
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(180deg, rgba(6, 15, 9, 0.35) 0%, rgba(4, 10, 6, 0.55) 100%), url('{% static 'images/navbar.jpg' %}') center/cover no-repeat;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(74, 222, 128, 0.25);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      padding: 8px 18px;
+    ">
+      <div style="width: 100%; display: flex; align-items: center; justify-content: space-between;">
+        
+        <!-- Far Left Corner: Brand Logo -->
+        <a id="nav-brand-logo" href="{% url 'store:home' %}" style="display: flex; align-items: center; text-decoration: none;">
+          {% if site_settings and site_settings.logo %}
+            <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" style="height: 56px; width: auto; object-fit: contain; filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.6));">
+          {% else %}
+            <span style="font-size: 1.4rem; font-weight: 800; letter-spacing: 1.5px; color: #fff;">
+              YOR <b style="color: #4ade80;">BOTANICA</b>
+            </span>
+          {% endif %}
+        </a>
+
+        <!-- Far Right Corner: Pure Borderless Bag Icon + 3 Lines Menu -->
+        <div class="header-actions" style="display: flex; align-items: center; gap: 16px;">
+          
+          <!-- Shopping Bag Icon -->
+          <a href="{% url 'store:cart' %}" title="Shopping Bag" style="position: relative; display: flex; align-items: center; justify-content: center; background: transparent; border: none; outline: none; padding: 4px; color: #4ade80; text-decoration: none;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.45));">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            
+            <span style="
+              position: absolute;
+              top: -3px;
+              right: -6px;
+              background: #22c55e;
+              color: #03140a;
+              font-size: 0.7rem;
+              font-weight: 800;
+              min-width: 17px;
+              height: 17px;
+              border-radius: 9px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              padding: 0 4px;
+              box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+            ">{{ cart_count|default:"0" }}</span>
+          </a>
+
+          <!-- 3 Lines Menu Button -->
+          <button class="menu-toggle" type="button" onclick="toggleDrawer()" aria-label="Toggle navigation" style="display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; outline: none; padding: 4px; color: #4ade80; font-size: 1.85rem; line-height: 1; cursor: pointer; filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.45));">
+            ☰
+          </button>
+
+        </div>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Aesthetic Botanical Footer -->
+    <footer class="footer" style="
+      position: relative;
+      background: linear-gradient(180deg, rgba(6, 15, 9, 0.6) 0%, rgba(4, 10, 6, 0.75) 100%), url('{% static 'images/footer.jpg' %}') center/cover no-repeat;
+      border-top: 1px solid rgba(74, 222, 128, 0.25);
+      padding: 55px 20px 25px;
+      color: #e2e8f0;
+      text-align: center;
+    ">
+      <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 30px;">
+        
+        <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 6px;">
+          <a href="{% url 'store:home' %}" style="display: inline-block; text-decoration: none;">
+            {% if site_settings and site_settings.logo %}
+              <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" style="height: 95px; width: auto; object-fit: contain; filter: drop-shadow(0 0 20px rgba(74, 222, 128, 0.55));">
+            {% else %}
+              <span style="font-size: 2rem; font-weight: 800; letter-spacing: 2px; color: #fff;">
+                YOR <b style="color: #4ade80;">BOTANICA</b>
+              </span>
+            {% endif %}
+          </a>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
+          <span style="font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: #4ade80; font-weight: 700;">EXPLORE COLLECTIONS</span>
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 24px;">
+            <a href="{% url 'store:catalog' %}" style="color: #f1f5f9; text-decoration: none; font-size: 0.92rem; font-weight: 500;">Shop Plants</a>
+            <a href="{% url 'store:gallery' %}" style="color: #f1f5f9; text-decoration: none; font-size: 0.92rem; font-weight: 500;">Green Gallery</a>
+            <a href="{% url 'store:reviews' %}" style="color: #f1f5f9; text-decoration: none; font-size: 0.92rem; font-weight: 500;">Community Reviews</a>
+            <a href="{% url 'store:cart' %}" style="color: #f1f5f9; text-decoration: none; font-size: 0.92rem; font-weight: 500;">My Bag</a>
+          </div>
+        </div>
+
+        <!-- RiBhay Studio Branding -->
+        <div style="margin-top: 10px;">
+          <a href="https://ribhay-h7n1.onrender.com/" target="_blank" rel="noopener" style="text-decoration: none; display: inline-flex; align-items: center; gap: 14px;">
+            <img src="{% static 'images/Ribhay.png' %}" alt="RiBhay Studio" style="width: 72px; height: auto; max-height: 48px; object-fit: contain; filter: drop-shadow(0 0 16px rgba(74, 222, 128, 0.6));">
+            <div style="text-align: left;">
+              <span style="font-size: 0.7rem; letter-spacing: 1.5px; text-transform: uppercase; color: #94a3b8; font-weight: 600; display: block;">CRAFTED BY</span>
+              <span style="font-size: 1.05rem; font-weight: 800; color: #4ade80; letter-spacing: 0.8px; display: inline-flex; align-items: center; gap: 4px; text-shadow: 0 0 10px rgba(74,222,128,0.4);">
+                RiBhay Studio <span style="font-size: 0.8rem;">↗</span>
+              </span>
+            </div>
+          </a>
+        </div>
+
+        <div style="width: 100%; border-top: 1px solid rgba(74, 222, 128, 0.15); padding-top: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #94a3b8; flex-wrap: wrap; gap: 10px;">
+          <span>© {% now "Y" %} {{ site_settings.site_name|default:"YOR BOTANICA" }}</span>
+          <span style="color: #4ade80; font-weight: 600; letter-spacing: 1px;">LIVE A LITTLE GREENER</span>
+        </div>
+
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const curtain = document.getElementById('intro-curtain');
+      const splashImg = document.getElementById('splash-img');
+      const appRoot = document.getElementById('app-root');
+      const navLogo = document.getElementById('nav-brand-logo');
+
+      setTimeout(() => {
+        if (splashImg && navLogo) {
+          const navRect = navLogo.getBoundingClientRect();
+          const splashRect = splashImg.getBoundingClientRect();
+
+          const deltaX = navRect.left + (navRect.width / 2) - (splashRect.left + (splashRect.width / 2));
+          const deltaY = navRect.top + (navRect.height / 2) - (splashRect.top + (splashRect.height / 2));
+
+          splashImg.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(0.42)`;
+          splashImg.style.opacity = '0.3';
+        }
+
+        if (curtain) {
+          curtain.style.opacity = '0';
+          setTimeout(() => {
+            curtain.style.display = 'none';
+          }, 800);
+        }
+
+        if (appRoot) {
+          appRoot.classList.remove('app-root-blur');
+          appRoot.classList.add('app-root-revealed');
+        }
+      }, 750);
+    });
+
+    function toggleDrawer() {
+      const drawer = document.getElementById('mobile-drawer');
+      const overlay = document.getElementById('mobile-drawer-overlay');
+      if (!drawer || !overlay) return;
+
+      if (drawer.classList.contains('open')) {
+        drawer.classList.remove('open');
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+      } else {
+        drawer.classList.add('open');
+        overlay.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+      }
+    }
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
