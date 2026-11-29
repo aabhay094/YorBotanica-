@@ -138,3 +138,4 @@ locks.unlock = lambda f: None
 LOGIN_URL = 'store:login'
 LOGIN_REDIRECT_URL = 'store:home'
 LOGOUT_REDIRECT_URL = 'store:login'
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
