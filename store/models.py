@@ -167,7 +167,14 @@ class Review(models.Model):
 
 class GalleryImage(models.Model):
     title = models.CharField(max_length=150)
-    image_url = models.URLField(help_text="Direct link of image or Unsplash plant photo")
+    image = models.ImageField(upload_to="gallery/", blank=True, null=True, help_text="Upload gallery photo directly")
+    raw_image_url = models.URLField(db_column="image_url", blank=True, null=True, verbose_name="Image URL (Optional)", help_text="Or paste a direct image URL")
+
+    @property
+    def image_url(self):
+        if self.image:
+            return self.image.url
+        return self.raw_image_url or "" 
     caption = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
